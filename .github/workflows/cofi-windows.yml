@@ -1,0 +1,51 @@
+# COFI fork: builds the unsigned Windows installer (MSI) and the portable zip of COFI Textos.
+# Runs by hand (Actions > COFI Windows installer > Run workflow) or on a push to a cofi/* branch.
+name: COFI Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["cofi/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cofi-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the translations at the pinned revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          rev="$(tr -d '[:space:]' < craft-i18n.rev)"
+          git init -q "$RUNNER_TEMP/craft-i18n"
+          git -C "$RUNNER_TEMP/craft-i18n" remote add origin https://github.com/storytold/craft-i18n
+          git -C "$RUNNER_TEMP/craft-i18n" fetch -q --depth 1 origin "$rev"
+          git -C "$RUNNER_TEMP/craft-i18n" checkout -q FETCH_HEAD
+          echo "CRAFT_I18N_DIR=$(cygpath -w "$RUNNER_TEMP/craft-i18n")" >> "$GITHUB_ENV"
+      - name: Install Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add x86_64-pc-windows-msvc
+      - name: Install WiX
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+          wix extension add -g WixToolset.Util.wixext/5.0.2
+      - name: Build and package
+        run: ./packaging/windows/package.ps1 -Arch x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cofi-textos-windows-x64
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 30
