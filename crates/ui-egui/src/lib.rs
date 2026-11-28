@@ -16,7 +16,7 @@ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
 
 /// WordCraft as the host and the theme pins know it. [`UPDATE_APP`] stays beside it: the updater
 /// takes that type, which carries the icon and accent this one has no place for.
-pub const APP: craft::host::AppInfo = craft::host::AppInfo { id: "wordcraft", name: "WordCraft", version: env!("CARGO_PKG_VERSION") };
+pub const APP: craft::host::AppInfo = craft::host::AppInfo { id: "wordcraft", name: "COFI Textos", version: env!("CARGO_PKG_VERSION") };
 
 /// An English UI string in the current interface language ([`i18n::t`]).
 #[macro_export]

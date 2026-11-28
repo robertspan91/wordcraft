@@ -81,7 +81,7 @@ fn about_text(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) 
             let commit = commit.filter(|value| !value.is_empty()).unwrap_or("unavailable");
             (
                 crate::os_window::name_for(identity).to_string(),
-                "A free, open-source word processor written from scratch in Rust.\nPart of the Crafting Apps from the ArtCraft team.".to_string(),
+                "The word processor of the COFI office suite.\nBased on WordCraft by the ArtCraft team, free and open source.".to_string(),
                 format!("{version}\nCommit: {commit}"),
             )
         }
@@ -90,9 +90,8 @@ fn about_text(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) 
             // The dialog's own "Version {version}" words the line, so this is the number and the build only.
             let version = crate::i18n::fmt(tl!("{version} ({build})"), &[("version", env!("CARGO_PKG_VERSION")), ("build", build)]);
             (
-                tl!("WordCraft").to_string(),
-                tl!("A free, open-source word processor written from scratch in Rust.\nPart of the Crafting Apps from the ArtCraft team.")
-                    .to_string(),
+                "COFI Textos".to_string(),
+                tl!("The word processor of the COFI office suite.\nBased on WordCraft by the ArtCraft team, free and open source.").to_string(),
                 version.to_string(),
             )
         }
@@ -160,7 +159,7 @@ mod nightly_about_tests {
         let stable = super::about_info_for(LaunchIdentity::Stable, Some(COMMIT));
         assert!(!stable.links.iter().any(|link| link.url == "https://github.com/storytold/wordcraft/issues"));
         let (name, _, _) = super::about_text(LaunchIdentity::Stable, Some(COMMIT));
-        assert_eq!(name, "WordCraft");
+        assert_eq!(name, "COFI Textos");
     }
 }
 
