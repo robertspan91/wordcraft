@@ -1,7 +1,7 @@
 {
   "id": "wordcraft",
   "name": "WordCraft",
-  "upgradeCode": "075497F9-E861-45D0-9C7F-A74F8C34E6BA",
+  "upgradeCode": "B2E1AF80-5780-47B1-B63F-CBFF0FB955CA",
   "sources": [
     "wordcraft.wxs"
   ],
