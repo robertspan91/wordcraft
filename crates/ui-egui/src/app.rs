@@ -212,7 +212,9 @@ impl WordApp {
             .mode(self.ui.theme.mode())
             .wheel_speed(WheelSpeed::new(line, point))
             .alt_code_pages(AltCodePages::new(ansi, oem))
-            .set(ComponentSet::Productivity);
+            .set(ComponentSet::Productivity)
+            // The COFI logo blue; the theme derives its accent ramp from this seed in both modes.
+            .accent(Some(craft::theme::Rgba([0x20, 0x98, 0xC8, 0xFF])));
         env.motion = self.ui.animations.motion();
         env.sizes = std::sync::Arc::clone(&APP_SIZES);
         env
