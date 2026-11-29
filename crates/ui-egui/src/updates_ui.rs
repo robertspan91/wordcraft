@@ -58,6 +58,15 @@ impl WordApp {
         rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_translator(translate).with_source(refused_check());
     }
 
+    /// The COFI build's rule: upstream's releases are a different program, so this window never
+    /// checks for, offers or starts one. Help ▸ Check for Updates says who installs updates.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn use_cofi_updates(&mut self) {
+        let rt = &mut self.updates_rt;
+        rt.startup_check = false;
+        rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_translator(translate).with_source(cofi_check());
+    }
+
     /// The Nightly channel's rule: ArtCraft Launcher installs and replaces the nightly build, so
     /// this window never checks for, offers or starts one. Nightly-only text is English: it is not
     /// one of the stable catalogs' strings.
@@ -97,6 +106,14 @@ impl WordApp {
 fn refused_check() -> craft::update::updater::CheckSource {
     let why = tl!("Updates are off in this window: WordCraft was started with another program's AppImage settings. Start WordCraft from its own menu entry to update it.")
         .to_string();
+    std::sync::Arc::new(move || Err(why.clone().into()))
+}
+
+/// A check whose only answer is that COFI installs this build's updates. Not a catalog string, so
+/// it says it in both languages.
+#[cfg(not(target_arch = "wasm32"))]
+fn cofi_check() -> craft::update::updater::CheckSource {
+    let why = "COFI instala las actualizaciones de COFI Textos; aquí no hay nada que descargar. (COFI installs the updates of COFI Textos; there is nothing to download here.)".to_string();
     std::sync::Arc::new(move || Err(why.clone().into()))
 }
 

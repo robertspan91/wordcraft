@@ -748,11 +748,9 @@ fn main() -> eframe::Result {
                 // The Launcher installs Nightly; Help › Check for Updates says so instead.
                 app.use_launcher_updates();
             } else {
-                app.set_startup_update_check(true);
-                // After the preferences, so the reason it gives is in the interface language.
-                if updates_unsafe {
-                    app.disable_self_update();
-                }
+                // COFI: upstream's releases would replace this build with WordCraft, so none is offered.
+                let _ = updates_unsafe;
+                app.use_cofi_updates();
             }
             // Language packs from the suite's font store; an Install click is the person's own.
             // Nightly keeps its own store in the profile, so a pack installed there is not a

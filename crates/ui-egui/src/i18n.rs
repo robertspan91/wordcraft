@@ -388,7 +388,29 @@ pub fn tc<'a>(context: &str, s: &'a str) -> &'a str {
 /// [`tc`] in a given language.
 pub fn trc<'a>(lang: Lang, context: &str, s: &'a str) -> &'a str {
     let s = display_source(s);
-    lang.i18n().tc(lang.lang, context, s)
+    cofi_brand(lang.i18n().tc(lang.lang, context, s))
+}
+
+/// COFI build: interface text, in any language, says COFI Textos where upstream's wording names
+/// WordCraft. Credit lines (they also name the ArtCraft team) keep the upstream name. Each distinct
+/// string is rewritten once and kept, so the set is bounded by the interface's own strings. The
+/// test suite reads upstream's wording, so only [`cofi_brand_text`] is exercised there.
+fn cofi_brand(s: &str) -> &str {
+    if cfg!(test) || !s.contains("WordCraft") || s.contains("ArtCraft") {
+        return s;
+    }
+    static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<String, &'static str>>> = std::sync::OnceLock::new();
+    let mut seen = SEEN.get_or_init(Default::default).lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(done) = seen.get(s) {
+        return done;
+    }
+    let done: &'static str = Box::leak(cofi_brand_text(s).into_boxed_str());
+    seen.insert(s.to_owned(), done);
+    done
+}
+
+fn cofi_brand_text(s: &str) -> String {
+    s.replace("WordCraft", "COFI Textos")
 }
 
 /// `s`'s translation for `context` in the current language, with no fallback to the plain row
@@ -403,7 +425,7 @@ pub fn get<'a>(context: &str, s: &'a str) -> Option<&'a str> {
 /// `s` in `lang`; strings without a translation come back unchanged.
 pub fn tr(lang: Lang, s: &str) -> &str {
     let s = display_source(s);
-    lang.i18n().t(lang.lang, s)
+    cofi_brand(lang.i18n().t(lang.lang, s))
 }
 
 /// A style's name as the interface shows it: built-in styles (`Normal`, `Heading 2`, `TOC 3`) in

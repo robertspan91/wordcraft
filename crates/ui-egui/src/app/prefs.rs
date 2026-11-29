@@ -46,10 +46,16 @@ impl WordApp {
             self.ui.legacy_interface_size.take().filter(|_| self.ui.interface_size.is_auto()).and_then(|old| theme::legacy_interface_percent(&old));
         // The session owns the name from here on; `prefs` copies it back when saving.
         // A saved empty name stays empty (#4368); one of only spaces keeps the default.
-        if let Some(author) = self.ui.author.take()
-            && (author.is_empty() || !author.trim().is_empty())
-        {
-            self.session.author = author;
+        match self.ui.author.take() {
+            Some(author) if author.is_empty() || !author.trim().is_empty() => self.session.author = author,
+            Some(_) => {}
+            // COFI: nothing saved yet (the first start), so the name is the computer account's, not
+            // the upstream placeholder. Options ▸ General still changes it.
+            None => {
+                if let Some(name) = os_account_name() {
+                    self.session.author = name;
+                }
+            }
         }
         self.session.initials = std::mem::take(&mut self.ui.initials).chars().take(wordcraft_engine::cmd::options::MAX_INITIALS_CHARS).collect();
         // A bound custom dictionary file is the source of truth: `load_user_dictionary` reads it
@@ -170,4 +176,14 @@ impl WordApp {
         };
         (v.full_screen, v.focus_mode, v.full_screen_view) = (full, focus, view);
     }
+}
+
+/// The signed-in account's name, for the first start's user name. Tests keep the engine's default.
+fn os_account_name() -> Option<String> {
+    if cfg!(test) {
+        return None;
+    }
+    let name = std::env::var("USERNAME").or_else(|_| std::env::var("USER")).ok()?;
+    let name = name.trim();
+    (!name.is_empty() && name.chars().count() <= 64).then(|| name.to_string())
 }
