@@ -65,6 +65,8 @@ impl WordApp {
         let rt = &mut self.updates_rt;
         rt.startup_check = false;
         rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_translator(translate).with_source(cofi_check());
+        // COFI's own releases are looked for instead (`cofi_update`).
+        crate::cofi_update::start(false);
     }
 
     /// The Nightly channel's rule: ArtCraft Launcher installs and replaces the nightly build, so
@@ -126,8 +128,13 @@ fn launcher_check() -> craft::update::updater::CheckSource {
 
 /// Help ▸ Check for Updates. The result dialog opens from [`run`] while the updater has a status.
 pub(crate) fn check(app: &mut WordApp) {
+    // COFI: Help ▸ Check for Updates asks for COFI's releases; tests keep the stubbed updater.
     #[cfg(not(target_arch = "wasm32"))]
-    app.updates_rt.updater.check_now();
+    if cfg!(test) {
+        app.updates_rt.updater.check_now();
+    } else {
+        crate::cofi_update::start(true);
+    }
     #[cfg(target_arch = "wasm32")]
     {
         let alert =
@@ -145,6 +152,7 @@ pub(crate) fn tick(app: &mut WordApp, ctx: &egui::Context) {
             rt.updater.check_at_start();
         }
         rt.updater.tick(ctx);
+        crate::cofi_update::show(ctx);
     }
     #[cfg(target_arch = "wasm32")]
     let _ = (app, ctx);

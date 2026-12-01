@@ -77,6 +77,8 @@ pub mod table_pen;
 pub mod table_resize;
 pub mod theme;
 mod undo_marks;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod cofi_update;
 pub mod updates_ui;
 pub mod widgets;
 pub mod window_geometry;

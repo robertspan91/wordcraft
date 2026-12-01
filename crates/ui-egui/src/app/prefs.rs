@@ -47,12 +47,14 @@ impl WordApp {
         // The session owns the name from here on; `prefs` copies it back when saving.
         // A saved empty name stays empty (#4368); one of only spaces keeps the default.
         match self.ui.author.take() {
+            // COFI: a saved name that is only the computer account's gives way to the one the installer asked for.
+            Some(author) if os_account_name().as_deref() == Some(author.as_str()) => self.session.author = cofi_user_name().unwrap_or(author),
             Some(author) if author.is_empty() || !author.trim().is_empty() => self.session.author = author,
             Some(_) => {}
-            // COFI: nothing saved yet (the first start), so the name is the computer account's, not
-            // the upstream placeholder. Options ▸ General still changes it.
+            // COFI: nothing saved yet (the first start), so the name is the one the installer asked
+            // for or the computer account's, not the upstream placeholder. Options ▸ General still changes it.
             None => {
-                if let Some(name) = os_account_name() {
+                if let Some(name) = cofi_user_name().or_else(os_account_name) {
                     self.session.author = name;
                 }
             }
@@ -186,4 +188,16 @@ fn os_account_name() -> Option<String> {
     let name = std::env::var("USERNAME").or_else(|_| std::env::var("USER")).ok()?;
     let name = name.trim();
     (!name.is_empty() && name.chars().count() <= 64).then(|| name.to_string())
+}
+
+/// The worker's name as COFI's installer asked for it (`%APPDATA%\COFI\usuario.txt`), if it did.
+/// Tests keep the engine's default.
+fn cofi_user_name() -> Option<String> {
+    if cfg!(test) {
+        return None;
+    }
+    let folder = std::env::var_os("APPDATA")?;
+    let text = std::fs::read_to_string(std::path::Path::new(&folder).join("COFI").join("usuario.txt")).ok()?;
+    let name = text.lines().next()?.trim().trim_start_matches('\u{feff}').trim();
+    (!name.is_empty() && name.chars().count() <= 64 && !name.chars().any(char::is_control)).then(|| name.to_string())
 }

@@ -7,8 +7,9 @@ on:
   push:
     branches: ["cofi/**"]
 
+# Publishing the release needs to write to the repository.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: cofi-windows-${{ github.ref }}
@@ -20,6 +21,18 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      # Each build gets its own version (the original's major.minor, then 100 + the run number), so
+      # the installer replaces the one before it and the app can tell a newer release from its own.
+      - name: Number this build
+        shell: bash
+        run: |
+          set -euo pipefail
+          old="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml | tr -d '\r')"
+          new="${old%.*}.$((100 + GITHUB_RUN_NUMBER))"
+          OLD="$old" NEW="$new" perl -0pi -e 's/(\[workspace\.package\]\r?\nversion = ")\Q$ENV{OLD}\E"/$1$ENV{NEW}"/' Cargo.toml
+          OLD="$old" NEW="$new" perl -0pi -e 's/(name = "(?:wordcraft[^"]*|xtask)"\r?\nversion = ")\Q$ENV{OLD}\E"/$1$ENV{NEW}"/g' Cargo.lock
+          grep -q "^version = \"$new\"" Cargo.toml
+          echo "COFI_VERSION=$new" >> "$GITHUB_ENV"
       - name: Check out the translations at the pinned revision
         shell: bash
         run: |
@@ -49,3 +62,12 @@ jobs:
           path: dist/release/*
           if-no-files-found: error
           retention-days: 30
+      # The app looks for its updates in this repository's latest release.
+      - name: Publish the release
+        if: github.ref == 'refs/heads/cofi/marca'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "v$COFI_VERSION" dist/release/*.msi --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "COFI Textos $COFI_VERSION" --notes "Instalador de COFI Textos para Windows." --latest
