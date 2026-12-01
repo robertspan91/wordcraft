@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-<rect width="1024" height="1024" rx="210" fill="#184050"/>
+<rect width="1024" height="1024" rx="210" fill="#1B4F9C"/>
 <g transform="translate(0 0) skewX(-10) translate(76 0)">
-<ellipse cx="430" cy="430" rx="318" ry="300" fill="#2098c8"/>
+<ellipse cx="430" cy="430" rx="318" ry="300" fill="#5BA8F0"/>
 <ellipse cx="430" cy="430" rx="182" ry="184" fill="#fff"/>
 <clipPath id="c"><ellipse cx="430" cy="430" rx="170" ry="172"/></clipPath>
-<g fill="#2098c8" clip-path="url(#c)"><rect x="372" y="263" width="116" height="34" rx="17"/><rect x="318" y="311" width="224" height="34" rx="17"/><rect x="280" y="359" width="300" height="34" rx="17"/><rect x="264" y="407" width="332" height="34" rx="17"/><rect x="270" y="455" width="320" height="34" rx="17"/><rect x="290" y="503" width="250" height="34" rx="17"/><rect x="330" y="551" width="120" height="34" rx="17"/></g></g>
-<circle cx="775" cy="790" r="178" fill="#fff" stroke="#184050" stroke-width="30"/>
-<g stroke="#184050" stroke-width="34" stroke-linecap="round"><path d="M690 720h170M690 790h170M690 860h110"/></g>
+<g fill="#5BA8F0" clip-path="url(#c)"><rect x="372" y="263" width="116" height="34" rx="17"/><rect x="318" y="311" width="224" height="34" rx="17"/><rect x="280" y="359" width="300" height="34" rx="17"/><rect x="264" y="407" width="332" height="34" rx="17"/><rect x="270" y="455" width="320" height="34" rx="17"/><rect x="290" y="503" width="250" height="34" rx="17"/><rect x="330" y="551" width="120" height="34" rx="17"/></g></g>
+<circle cx="775" cy="790" r="178" fill="#fff" stroke="#1B4F9C" stroke-width="30"/>
+<g stroke="#1B4F9C" stroke-width="34" stroke-linecap="round"><path d="M690 720h170M690 790h170M690 860h110"/></g>
 </svg>
