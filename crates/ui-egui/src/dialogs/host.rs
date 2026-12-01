@@ -126,11 +126,21 @@ pub(crate) fn close_all(app: &mut WordApp, ctx: &Context) {
 
 /// Opens the About dialog on `tab`. A second About while one is open opens nothing: the first keeps the input.
 pub(crate) fn open_about(app: &mut WordApp, tab: AboutTab) -> Option<DialogId> {
-    // PLAN: assumed `credits::about(tab: AboutTab) -> HostedAbout` (chrome-w12)
-    let about = crate::credits::about(tab);
-    let id = app.dialog_host.open_unless_open(about).ok()?;
-    register(app, id, &[DialogHooks { prepare: None, settle: about_settle }]);
+    // COFI: About is one plain message: the program, its version and what it is based on. The
+    // original's contributor, model and project-link tabs describe another project's team.
+    let _ = (tab, crate::credits::about, about_settle);
+    let text = format!(
+        "COFI Textos {}\n\nProcesador de textos de la suite de oficina de COFI Telecomunicaciones.\n\nBasado en WordCraft, software libre del equipo ArtCraft y sus colaboradores (licencia MIT o Apache-2.0).",
+        env!("CARGO_PKG_VERSION")
+    );
+    let alert = craft::ui::dialog::Alert::new("COFI Textos".to_string(), text);
+    let id = app.dialog_host.open_unless_open(craft::ui::dialog::HostedAlert::new(alert)).ok()?;
+    register(app, id, &[DialogHooks { prepare: None, settle: about_alert_settle }]);
     Some(id)
+}
+
+fn about_alert_settle(app: &mut WordApp, _ctx: &Context, id: DialogId) -> Settle {
+    if app.dialog_host.take_by_id::<craft::ui::dialog::HostedAlert>(id).is_some() { Settle::Done } else { Settle::Keep }
 }
 
 fn about_settle(app: &mut WordApp, ctx: &Context, id: DialogId) -> Settle {
